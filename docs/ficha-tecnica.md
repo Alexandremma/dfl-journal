@@ -104,22 +104,22 @@ Ler e salvar nome e tema. Mostra carregando, erro com "Tentar de novo", erro da 
 
 ### Cadernos — `/`
 
-Lista os cadernos da conta. Dá para criar, renomear, apagar, favoritar e abrir um caderno.
+Lista os cadernos da conta. Criar abre um diálogo. Renomear acontece no card. Apagar abre um diálogo de confirmação. Dá para favoritar e abrir um caderno.
 
 O filtro "só favoritos" fica na URL (`?favoritos=1`), para o refresh manter o filtro. Sem o parâmetro, a lista mostra todos.
 
 Estados:
 
-- Carregando.
-- Erro, com a mensagem e "Tentar de novo".
-- Nenhum caderno ainda.
-- Filtro de favoritos sem resultado, com texto próprio. Isso é diferente da lista vazia de quem nunca criou um caderno.
+- Carregando, na primeira busca. Uma atualização com a lista já na tela não substitui a página inteira.
+- Erro da leitura, com a mensagem e "Tentar de novo". O erro de gravar fica no diálogo ou no card.
+- Nenhum caderno ainda, com o botão de criar.
+- Filtro de favoritos sem resultado, com texto próprio e sem botão de criar. Isso é diferente da lista vazia de quem nunca criou um caderno.
 
 A lista de cadernos não é paginada.
 
 ### Notas do caderno — `/notebooks/:notebookId`
 
-Lista as notas daquele caderno. Dá para criar, editar, apagar, favoritar e abrir uma nota. Mostra o título do caderno e um caminho de volta para `/`.
+Lista as notas daquele caderno. Criar abre o mesmo tipo de diálogo do caderno, com título obrigatório e texto opcional. Dá para editar, apagar com confirmação, favoritar e abrir uma nota. Mostra o título do caderno e um caminho de volta para `/`.
 
 A página fica na URL (`?page=2`). Sem `page`, vale a página 1. `page` inválido volta para a página 1. Se a página pedida passou do fim, a tela mostra a última página que ainda tem nota.
 
@@ -129,22 +129,22 @@ Se a pessoa apaga a última nota da página atual e essa página é maior que 1,
 
 Estados:
 
-- Carregando.
-- Erro, com "Tentar de novo".
-- Caderno sem nenhuma nota.
-- Busca sem resultado, com texto próprio.
+- Carregando, na primeira busca. Trocar de página deixa a lista visível enquanto atualiza.
+- Erro da leitura, com "Tentar de novo". O erro de gravar fica no diálogo.
+- Caderno sem nenhuma nota, com o botão de criar.
+- Busca sem resultado, com texto próprio e sem criar uma nota falsa.
 - Caderno que não existe ou não é da conta: mensagem clara, sem lista, com volta para `/`.
 
 ### Nota — `/notebooks/:notebookId/notes/:noteId`
 
-Mostra título, texto e as tarefas daquela nota. Dá para editar título e texto, favoritar, apagar a nota e criar ou marcar tarefa. Caminho de volta para a lista do caderno.
+Mostra título, texto e as tarefas daquela nota. Dá para editar título e texto, favoritar, apagar a nota com confirmação e criar ou marcar tarefa. Criar tarefa é um campo na própria nota. A nota e as tarefas carregam separadas. Caminho de volta para a lista do caderno.
 
 Estados:
 
-- Carregando.
-- Erro, com "Tentar de novo".
-- Nenhuma tarefa ainda.
-- Nota que não existe, não é da conta, ou não pertence àquele caderno: mensagem clara e volta para a lista do caderno.
+- Carregando da nota e carregando das tarefas, cada um no seu lugar.
+- Erro da nota e erro das tarefas, cada um com "Tentar de novo".
+- Nenhuma tarefa ainda, com o campo de criar.
+- Nota que não existe, não é da conta, ou não pertence àquele caderno: mensagem clara, sem checklist, e volta para a lista do caderno.
 
 ## Tabelas
 
@@ -233,7 +233,7 @@ A quantidade no card vem na mesma query dos cadernos, pelo relacionamento `notes
 - Editar ou apagar uma tarefa já criada. Dá para criar e marcar.
 - Filtrar notas favoritas. O filtro "só favoritos" é da lista de cadernos.
 - Foto de avatar, mais de um idioma, login social.
-- Update otimista, tipos gerados pelo CLI do Supabase, edge functions.
+- Update otimista, toast, skeleton obrigatório, tipos gerados pelo CLI do Supabase, edge functions.
 
 ## Como verificar
 

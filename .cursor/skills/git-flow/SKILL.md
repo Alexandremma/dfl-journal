@@ -18,7 +18,7 @@ Abra a branch e pare. Não edite produto nesta skill.
 
 ## Neste repositório
 
-Uma branch é uma tarefa de `docs/tasks.md`. Exemplo: `ana/feat/notebooks-list`. A branch sai da `main` do repositório do aluno, depois que a tarefa anterior já está nessa `main`. O pull request abre nesse mesmo repositório. Se o destino sugerido for `Alexandremma/dfl-journal`, troque para o repositório do aluno. Os arquivos permitidos estão em "Nesta branch"; os de "Fora desta branch" não entram.
+Uma branch é uma tarefa de `docs/tasks.md`. Exemplo: `ana/feat/notebooks-list`. A branch sai da `main` do repositório do aluno, depois que a tarefa anterior já está nessa `main`. O pull request abre nesse mesmo repositório. Se o destino sugerido for `Alexandremma/dfl-journal`, troque para o repositório do aluno. Os arquivos permitidos estão em "Nesta branch"; os de "Fora desta branch" não entram. A branch `referencia/visual` do repositório da turma é só consulta. A tarefa de dados não nasce dela.
 
 ## Qualidade
 

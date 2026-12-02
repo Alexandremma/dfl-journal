@@ -67,10 +67,16 @@ para o fellow preencher isto à mão.
 - Importa hook. Não importa service nem `@/lib/supabase`.
 - Path vem de `src/consts/routes.ts`.
 - Trata `isPending`, `isError` com "Tentar de novo" (`refetch`) e empty quando a lista vem vazia.
+- A primeira busca pendente usa o spinner. Com dado já na tela, uma nova busca não apaga a lista.
 - Texto da interface em português.
 - Título de caderno, nota e tarefa é obrigatório depois do `trim`. O botão de criar fica desabilitado quando o título, sem espaços nas pontas, está vazio.
-- Antes de `mutate`, a página chama `reset()` no hook de mutation. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
-- Apagar caderno ou nota pede confirmação antes do `mutate`. Cancelar não chama o service.
+- Criar caderno e criar nota usam `FormDialog`. Apagar caderno e apagar nota usam `ConfirmDialog`. Criar tarefa fica na nota. Renomear caderno fica no card.
+- Cancelar e Esc fecham o diálogo sem `mutate`. O foco volta ao botão que abriu.
+- Antes de `mutate`, a página chama `reset()` no hook de mutation. Enquanto `isPending`, o botão daquela ação mostra "Salvando…" ou "Apagando…" e fica desabilitado.
+- O erro da leitura troca a lista pelo estado de erro. O erro da gravação fica no formulário ou no diálogo.
+- O vazio sem item oferece criar. O vazio de filtro ou busca não cria um item falso.
+- Nota e tarefas têm carregamento e erro separados.
+- Nas tarefas 2 a 5 o diff não redesenha cor, raio nem sombra. Isso é a tarefa 7, com `docs/visual.md`.
 - Filtro "só favoritos" na URL (`favoritos=1`). Página e busca das notas na URL (`page`, `q`). Mudar a busca volta para a página 1.
 - `page` ausente ou inválido mostra a página 1. Página além do fim mostra a última que ainda tem nota.
 - Apagar a última nota da página atual, se ela for maior que 1, volta para a página anterior.

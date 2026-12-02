@@ -21,8 +21,10 @@ Liga a lista de cadernos, com criar, favoritar, filtro de favoritos e a quantida
 O plano do caderno já está aceito em `docs/plans/caderno.md`. A IA implementa
 os "Passos" da tarefa pedida: service, hook e página. Não reescreve o schema.
 Não traz o que está em "Fora desta branch". Notas e tarefas ficam para o
-pedido delas. Uma mudança de coluna, rota ou escopo faz a IA regravar o plano
-e esperar de novo.
+pedido delas. Nas tarefas 2 a 5 a IA não redesenha cor, raio nem sombra. O
+acabamento é a tarefa 7, com a skill `embelezar` e `docs/visual.md`. A branch
+`referencia/visual` do repositório da turma é só consulta. Uma mudança de
+coluna, rota ou escopo faz a IA regravar o plano e esperar de novo.
 
 ```txt
 O empty state da lista está sem texto.

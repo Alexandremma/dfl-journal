@@ -114,6 +114,7 @@ e sugestões soltas.
 | Entidade nova, fora do caderno | `plan-feature` (para no aceite), depois `schema-rls` |
 | Caderno já aceito | uma fatia de `docs/tasks.md`: service, hook e página dessa fatia. Não reescreva o schema |
 | Service, GET, mutation, página | `new-service`, `new-query-hook`, `new-mutation-hook`, `wire-page` |
+| Acabamento, depois do roteiro | `embelezar`, com `docs/visual.md`. Não muda service nem hook |
 | Diff e PR | `review-diff`, `open-pr` |
 | Erro de check ou do Supabase | `debug` |
 | Trocar de chat | `handoff` |
