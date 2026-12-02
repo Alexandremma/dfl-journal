@@ -85,4 +85,15 @@ O GET de notas usa `count: 'exact'`, `order` por `updated_at` descendente e `ran
 - Editar ou apagar o título de uma tarefa.
 - Filtrar notas favoritas.
 
-Aceito. Schema pronto no starter. A entrega do aluno é service, hook e página.
+## Componentes
+
+A página monta a tela com componentes em `src/components/caderno/`. O componente não importa service.
+
+- `NotebookCard`, `FavoriteButton`, `FormDialog` na lista de cadernos. `FormDialog` volta na lista de notas.
+- `ConfirmDialog` ao apagar caderno e ao apagar nota.
+- `NoteCard`, `SearchField`, `Pagination` na lista de notas.
+- `TaskItem` na nota. Criar tarefa não usa diálogo.
+
+Carregando, erro e vazio estão na ficha, na seção da tela. Cor e sombra ficam na tarefa visual de `docs/tasks.md`.
+
+Aceito. Schema pronto no starter. A entrega do aluno é service, hook, componente e página.

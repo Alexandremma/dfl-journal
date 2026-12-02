@@ -30,7 +30,7 @@ Ajuste antes do merge é só item da lista que falhou. Sugestão é o resto.
 
 ## Neste repositório
 
-O check é `npm run check`. A régua que os oito itens conferem está em `docs/qualidade.md`. Compare o diff com "Nesta branch" e "Fora desta branch" da tarefa atual em `docs/tasks.md`. Arquivo da tarefa seguinte é ajuste antes do merge.
+O check é `npm run check`. A régua que os oito itens conferem está em `docs/qualidade.md`. Compare o diff com "Nesta branch" e "Fora desta branch" da tarefa atual em `docs/tasks.md`. Arquivo da tarefa seguinte é ajuste antes do merge. Nas tarefas 2 a 5, redesenho de cor, raio ou sombra também é ajuste antes do merge. Na tarefa visual, mudança em service ou hook é ajuste antes do merge.
 
 ## Qualidade
 

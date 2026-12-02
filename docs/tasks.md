@@ -8,6 +8,12 @@ O comportamento de cada tela está em `docs/ficha-tecnica.md`. A régua está em
 
 Não reescreva `supabase/schema.sql`, `profiles` nem o trigger de signup. Não junte duas tarefas no mesmo pull request. O diff mostra os arquivos de "Nesta branch" e não mostra os de "Fora desta branch".
 
+Toda leitura tem carregando, erro e vazio. A primeira busca usa o `Spinner`. Quando a tela já tem dado, uma atualização não troca a página inteira por esse spinner. O erro da leitura traz "Tentar de novo". O erro de gravar fica no formulário ou no diálogo. O botão clicado é que mostra "Salvando…" ou "Apagando…".
+
+Criar caderno e criar nota abrem `FormDialog`. Apagar caderno e apagar nota abrem `ConfirmDialog`. Criar tarefa fica na nota. Renomear caderno fica no card. Cancelar e Esc fecham sem chamar o service, e o foco volta ao botão que abriu.
+
+A cor, o raio, a sombra e o hover ficam na tarefa 7. Nas tarefas 2 a 5 o diff não redesenha a tela. A branch `referencia/visual`, neste repositório da turma, mostra o acabamento das cascas. Ela não entra na `main` e não traz service de caderno, nota ou tarefa. A tarefa de dados nasce da sua `main`, não dessa branch.
+
 ## 1. O seu repositório e o Supabase
 
 Esta tarefa não vira commit de código. O `.env` fica na sua máquina.
@@ -55,11 +61,12 @@ Branch: `<usuario>/feat/notebooks-list`, a partir da sua `main`.
 - `src/services/notebooks.service.ts`, exportado em `src/services/index.ts`
 - `queryKeys.notebooks` em `src/lib/queryKeys.ts`
 - `useGetNotebooks`, `useCreateNotebook`, `useToggleNotebookFavorite`, exportados em `src/hooks/index.ts`
-- `NotebooksPage`
+- `NotebookCard`, `FavoriteButton` e `FormDialog` em `src/components/caderno/`
+- `NotebooksPage`, reutilizando `EmptyState`, `ErrorState` e `Spinner`
 
 ### Fora desta branch
 
-Renomear, apagar, nota e tarefa. Nenhum arquivo em `src/types/note.ts`, `src/types/task.ts`, `src/services/notes.service.ts` ou `src/services/tasks.service.ts`.
+Renomear, apagar e `ConfirmDialog`. Nota e tarefa. Nenhum arquivo em `src/types/note.ts`, `src/types/task.ts`, `src/services/notes.service.ts` ou `src/services/tasks.service.ts`.
 
 ### Passos
 
@@ -67,11 +74,19 @@ Renomear, apagar, nota e tarefa. Nenhum arquivo em `src/types/note.ts`, `src/typ
 2. No service, `getNotebooks`, `createNotebook` e `setNotebookFavorite`. O GET pede as colunas pelo nome e `notes(count)` na mesma query, ordena `updated_at` descendente e filtra `is_favorite` quando a tela pede só favoritos. O insert manda `user_id` de `currentUserId()`. O título passa por `trim`; vazio vira `throw`. O service não envia `updated_at`. Erro do Supabase vira `throw new Error(...)`.
 3. A key é `queryKeys.notebooks.list(favoritesOnly)`, no formato `['notebooks', { favoritesOnly }]`.
 4. `useGetNotebooks` usa `enabled` com a sessão, como o perfil. Criar e favoritar chamam o service e invalidam o prefixo `['notebooks']`.
-5. A página importa os hooks. Não importa service nem o client. O título vazio deixa o botão desabilitado. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado. O filtro fica na URL (`?favoritos=1`). Lista vazia e filtro sem resultado têm textos diferentes. Há carregando e erro com "Tentar de novo".
+5. A página importa os hooks. Não importa service nem o client. "Novo caderno" abre `FormDialog`. O título vazio deixa o botão desabilitado e mostra "Informe o título." Cancelar e Esc fecham sem service. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão do diálogo mostra "Salvando…" e fica desabilitado. O erro da gravação fica no diálogo. O filtro fica na URL (`?favoritos=1`).
+
+### Checklist da tela
+
+- A primeira busca mostra o `Spinner`. Uma atualização com a lista já na tela não substitui a página inteira.
+- Erro da leitura: mensagem e "Tentar de novo".
+- Vazio sem caderno oferece "Novo caderno". Vazio do filtro tem outro texto e não oferece criar um caderno falso.
+- O card mostra título, quantidade de notas e data. O favorito mostra "Salvando…" só naquele card. O card abre o caderno.
+- O diálogo não muda `favoritos` na URL.
 
 ### Conferir
 
-- Criar um caderno grava e o card aparece com quantidade 0.
+- Criar um caderno grava, o diálogo fecha e o card aparece com quantidade 0.
 - Favoritar e desfavoritar sobrevivem ao refresh.
 - `?favoritos=1` mostra só os favoritos e continua depois do refresh.
 - Lista vazia e filtro sem resultado têm textos diferentes.
@@ -88,18 +103,25 @@ Branch: `<usuario>/feat/notebooks-edit`, a partir da sua `main`, depois que a ta
 
 - `updateNotebook` e `deleteNotebook` em `src/services/notebooks.service.ts`
 - `useUpdateNotebook` e `useDeleteNotebook`
+- `ConfirmDialog` em `src/components/caderno/`
 - o uso desses hooks em `NotebooksPage`
 
 ### Fora desta branch
 
-Nota, tarefa e qualquer key nova. A invalidação continua no prefixo `['notebooks']`.
+Nota, tarefa e qualquer key nova. A invalidação continua no prefixo `['notebooks']`. Não crie um segundo diálogo de formulário.
 
 ### Passos
 
 1. `updateNotebook` faz `trim` no título, recusa título vazio e não envia `updated_at`.
 2. `deleteNotebook` apaga a linha do caderno. As notas saem pelo cascade do schema.
 3. Os dois hooks invalidam o prefixo `['notebooks']`.
-4. Na página, renomear grava o título sem espaços nas pontas. Apagar pede confirmação. Cancelar não chama o service. `reset()` roda antes de cada `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" ou "Apagando…" e fica desabilitado.
+4. Renomear acontece no card e grava o título sem espaços nas pontas. Apagar abre `ConfirmDialog`. O botão de confirmar tem cara de ação destrutiva. Cancelar e Esc não chamam o service. `reset()` roda antes de cada `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" ou "Apagando…" e fica desabilitado. O erro fica no card ou no diálogo, não no lugar da lista.
+
+### Checklist da tela
+
+- Renomear recusa título vazio antes de chamar o service.
+- Confirmar apaga. Cancelar deixa o card no lugar.
+- O foco volta ao card quando o diálogo fecha.
 
 ### Conferir
 
@@ -121,11 +143,12 @@ Branch: `<usuario>/feat/notes-list`, a partir da sua `main`, depois que a tarefa
 - `src/services/notes.service.ts`, exportado no barrel
 - `queryKeys.notes.byNotebook(notebookId, page, query)` e `queryKeys.notes.byId(id)`
 - `useGetNotes`, `useCreateNote`, `useUpdateNote`, `useDeleteNote`, `useToggleNoteFavorite`
-- `NotebookNotesPage`
+- `NoteCard`, `SearchField` e `Pagination` em `src/components/caderno/`
+- `NotebookNotesPage`, reutilizando `FormDialog`, `ConfirmDialog`, `FavoriteButton`, `EmptyState`, `ErrorState` e `Spinner`
 
 ### Fora desta branch
 
-Tarefa. Nenhum arquivo `src/types/task.ts`, `src/services/tasks.service.ts`, `useGetTasks`, `useCreateTask` ou `useToggleTask`. A nota aberta continua casca.
+Tarefa. Nenhum arquivo `src/types/task.ts`, `src/services/tasks.service.ts`, `useGetTasks`, `useCreateTask` ou `useToggleTask`. A nota aberta continua casca. Não crie um segundo `FormDialog`.
 
 ### Passos
 
@@ -133,7 +156,14 @@ Tarefa. Nenhum arquivo `src/types/task.ts`, `src/services/tasks.service.ts`, `us
 2. No service: listar, criar, editar, apagar e favoritar. O GET pede `count: 'exact'`, ordena `updated_at` descendente e usa `range` com `pageSize`. A busca é `ilike` no título, só quando o texto, sem espaços nas pontas, não é vazio. O insert manda `notebook_id` e `user_id` de `currentUserId()`. Título passa por `trim`; vazio vira `throw`. O texto da nota pode ir vazio. O service não envia `updated_at`.
 3. As keys seguem a ficha: `['notes', { notebookId, page, query }]` e `['notes', id]`. Sem busca, `query` é `''`. Sem `page` na URL, a página é `1`.
 4. `useGetNotes` usa `enabled: Boolean(notebookId)`. Criar ou apagar invalida `['notes', { notebookId }]` e também `['notebooks']`, porque a quantidade do card muda. Editar invalida as notas daquele caderno e `queryKeys.notes.byId(id)`. Favoritar invalida as notas daquele caderno e `queryKeys.notes.byId(id)`, e não invalida cadernos.
-5. A página lê `page` e `q` da URL. Mudar a busca volta para a página 1. `page` ausente ou inválido mostra a página 1. Página além do fim mostra a última que ainda tem nota. Apagar a última nota de uma página maior que 1 volta para a página anterior, com confirmação. Cancelar não chama o service. Caderno sem nota e busca sem resultado têm textos diferentes. Caderno que não existe ou não é da conta mostra mensagem e volta para `/`. São 5 notas por página, com anterior, próxima e "página 2 de N". Na ponta, o botão sem destino fica desabilitado. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
+5. A página lê `page` e `q` da URL. "Nova nota" abre o mesmo `FormDialog`, com título obrigatório e texto opcional. Mudar a busca volta para a página 1. `page` ausente ou inválido mostra a página 1. Página além do fim mostra a última que ainda tem nota. Apagar usa `ConfirmDialog`. Apagar a última nota de uma página maior que 1 volta para a página anterior. Cancelar não chama o service. Caderno sem nota oferece criar. Busca sem resultado tem outro texto e não oferece uma nota falsa. Caderno que não existe ou não é da conta mostra mensagem, sem lista, e volta para `/`. São 5 notas por página, com anterior, próxima e "página 2 de N". Na ponta, o botão sem destino fica desabilitado. Trocar de página não apaga a lista. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
+
+### Checklist da tela
+
+- A primeira busca mostra o `Spinner`. A página seguinte deixa a lista visível enquanto atualiza.
+- Erro da leitura: mensagem e "Tentar de novo".
+- O card mostra título, trecho do texto, favorito e data, e abre a nota.
+- O diálogo de criar não muda `page` nem `q`.
 
 ### Conferir
 
@@ -159,11 +189,12 @@ Branch: `<usuario>/feat/note-tasks`, a partir da sua `main`, depois que a tarefa
 - `src/services/tasks.service.ts`, exportado no barrel
 - `queryKeys.tasks.byNote(noteId)`
 - `useGetNote`, `useGetTasks`, `useCreateTask`, `useToggleTask`
-- `NotePage`, reusando `useUpdateNote`, `useDeleteNote` e `useToggleNoteFavorite`
+- `TaskItem` em `src/components/caderno/`
+- `NotePage`, reusando `useUpdateNote`, `useDeleteNote`, `useToggleNoteFavorite`, `ConfirmDialog` e `FavoriteButton`
 
 ### Fora desta branch
 
-Um segundo service de nota. Editar ou apagar o título de uma tarefa. Favorito em tarefa. Paginação da checklist.
+Um segundo service de nota. Um diálogo para criar tarefa. Editar ou apagar o título de uma tarefa. Favorito em tarefa. Paginação da checklist.
 
 ### Passos
 
@@ -171,7 +202,13 @@ Um segundo service de nota. Editar ou apagar o título de uma tarefa. Favorito e
 2. No service de tarefa: listar, criar e marcar. O GET ordena `created_at` ascendente, `order('created_at', { ascending: true })`. O insert manda `note_id` e `user_id` de `currentUserId()`. Título passa por `trim`; vazio vira `throw`.
 3. A key é `queryKeys.tasks.byNote(noteId)`, no formato `['tasks', { noteId }]`.
 4. `useGetNote` usa `enabled: Boolean(notebookId)` e o id da nota. `useGetTasks` usa `enabled: Boolean(noteId)`. Criar ou marcar tarefa invalida `queryKeys.tasks.byNote(noteId)`.
-5. A página reusa os hooks de editar, apagar e favoritar nota. Favoritar a nota invalida a nota e a lista do caderno, e não invalida `['notebooks']`. Apagar a nota pede confirmação, volta para a lista do caderno e leva as tarefas pelo cascade. Nota que não existe, não é da conta, ou não pertence àquele caderno mostra mensagem e volta para a lista do caderno. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
+5. A página reusa os hooks de editar, apagar e favoritar nota. A nota e as tarefas carregam separadas: o carregando e o erro de uma não escondem a outra. Criar tarefa é um campo na própria nota, não um diálogo. Favoritar a nota invalida a nota e a lista do caderno, e não invalida `['notebooks']`. Apagar a nota abre `ConfirmDialog`, volta para a lista do caderno e leva as tarefas pelo cascade. Nota que não existe, não é da conta, ou não pertence àquele caderno mostra mensagem, sem checklist, e volta para a lista do caderno. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
+
+### Checklist da tela
+
+- Vazio de tarefas oferece o campo de criar. Isso é diferente da nota que não foi encontrada.
+- Marcar como feita mostra a espera só naquela tarefa.
+- O erro de gravar a nota fica no formulário da nota. O erro de gravar a tarefa fica no campo da tarefa.
 
 ### Conferir
 
@@ -198,3 +235,33 @@ Pronto quando todos estes pontos são verdadeiros:
 - A outra conta vê a lista de cadernos vazia.
 - O tema de Ajustes continua depois do refresh.
 - Você explica, em voz alta, o caminho de favoritar uma nota: quais query keys são invalidadas e por que a outra conta não vê essa linha.
+
+## 7. Acabamento visual
+
+Peça: "Aplica o acabamento visual do caderno, nos dois temas, sem mudar dado, hook ou service."
+
+Branch: `<usuario>/feat/visual`, a partir da sua `main`, depois que a tarefa 6 passou.
+
+Olhe a branch `referencia/visual` do repositório da turma. Ela é a barra. Não faça merge dela e não copie um service: lá não existe service de caderno, nota ou tarefa.
+
+### Nesta branch
+
+- `className` das telas e dos componentes já criados
+- o que `docs/visual.md` e a skill `embelezar` pedem
+
+### Fora desta branch
+
+Service, hook, query key, schema, regra de filtro, de página e de diálogo. Toast, atualização otimista e skeleton obrigatório.
+
+### Passos
+
+1. Os dois temas continuam legíveis. Uma cor de destaque. Espaçamento em escala. O mesmo raio nos controles.
+2. Hover, foco e desabilitado são visíveis. Sombra só em card e diálogo. O botão de apagar continua com cara de ação destrutiva.
+3. Em tela estreita, o formulário e as ações do card empilham. O diálogo ocupa a largura com respiro.
+4. `npm run check` limpo. O roteiro da tarefa 6 continua verdadeiro.
+
+### Conferir
+
+- Criar, filtrar, paginar, buscar, favoritar e apagar funcionam como antes.
+- Claro e escuro passam pelo mesmo fluxo.
+- O diff não altera `src/services/`, `src/hooks/` nem `supabase/`.
